@@ -1,10 +1,28 @@
 // Cloudflare APIを使用するためのフック
 
 import { useState, useCallback } from 'react'
-import { AppData } from '../types'
+import { AppData, Task } from '../types'
 import { CloudflareConfig } from '../services/cloudflareApi'
 import * as cloudflareApi from '../services/cloudflareApi'
 import * as taskService from '../services/taskService'
+
+// ============================================
+// データ正規化ユーティリティ
+// ============================================
+
+/**
+ * タスク配列を正規化（repeatPatternが欠けている場合は'none'に補正）
+ * Cloudflare同期でリモートデータに欠損がある場合の対策
+ */
+function normalizeTasks(tasks: Task[]): Task[] {
+  return tasks.map(task => {
+    if (!task.repeatPattern) {
+      console.warn(`[Data Normalize] Task "${task.title}" (${task.id}) was missing repeatPattern, set to 'none'`)
+      return { ...task, repeatPattern: 'none' as const }
+    }
+    return task
+  })
+}
 
 // ============================================
 // タイムスタンプベースのマージユーティリティ
@@ -84,8 +102,11 @@ export function useCloudflare() {
       const syncResponse = await cloudflareApi.syncFromCloudflare(config, lastSynced)
 
       // データをマージ（簡易版：リモートを優先）
+      // タスクを正規化（repeatPatternが欠けている場合は'none'に補正）
+      const normalizedTasks = normalizeTasks(syncResponse.data.tasks || [])
+      
       const mergedData: AppData = {
-        tasks: syncResponse.data.tasks,
+        tasks: normalizedTasks,
         projects: syncResponse.data.projects,
         modes: syncResponse.data.modes,
         tags: syncResponse.data.tags,
@@ -184,7 +205,9 @@ export function useCloudflare() {
         taskCount: latestLocalData.tasks?.length || 0
       })
 
-      const mergedTasks = mergeEntities(latestLocalData.tasks || [], remoteData.tasks || [])
+      const mergedTasksRaw = mergeEntities(latestLocalData.tasks || [], remoteData.tasks || [])
+      // タスクを正規化（repeatPatternが欠けている場合は'none'に補正）
+      const mergedTasks = normalizeTasks(mergedTasksRaw)
       const mergedProjects = mergeEntities(latestLocalData.projects || [], remoteData.projects || [])
       const mergedModes = mergeEntities(latestLocalData.modes || [], remoteData.modes || [])
       const mergedTags = mergeEntities(latestLocalData.tags || [], remoteData.tags || [])

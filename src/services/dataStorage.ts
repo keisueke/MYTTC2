@@ -63,7 +63,7 @@ export function loadData(): AppData {
     if (stored) {
       const data = JSON.parse(stored) as AppData
 
-      // データ修復: createdAtが欠落しているタスクを修復
+      // データ修復: createdAt/updatedAt/repeatPatternが欠落しているタスクを修復
       let needsSave = false
       if (data.tasks && Array.isArray(data.tasks)) {
         for (const task of data.tasks) {
@@ -76,6 +76,12 @@ export function loadData(): AppData {
           if (!task.updatedAt) {
             task.updatedAt = task.createdAt
             needsSave = true
+          }
+          // repeatPatternが欠落している場合は'none'（一度限り）に補正
+          if (!task.repeatPattern) {
+            task.repeatPattern = 'none'
+            needsSave = true
+            console.warn(`[Data Repair] Task "${task.title}" (${task.id}) was missing repeatPattern, set to 'none'`)
           }
         }
       }
