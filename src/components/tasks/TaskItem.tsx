@@ -177,10 +177,10 @@ export default function TaskItem({ task, projects, modes, tags, routineExecution
           </div>
           
           {/* Tags & Meta */}
-          <div className="flex items-center gap-2 mt-3 flex-wrap">
+          <div className="flex items-center gap-2 mt-3 overflow-x-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[var(--color-border)] pb-1 -mb-1 md:flex-wrap md:overflow-visible">
             {project && (
               <span 
-                className="tag-industrial"
+                className="tag-industrial flex-shrink-0"
                 style={project.color ? { borderColor: project.color, color: project.color } : {}}
               >
                 {project.name}
@@ -189,7 +189,7 @@ export default function TaskItem({ task, projects, modes, tags, routineExecution
             
             {mode && (
               <span 
-                className="tag-industrial"
+                className="tag-industrial flex-shrink-0"
                 style={mode.color ? { backgroundColor: mode.color, borderColor: mode.color, color: '#0c0c0c' } : {}}
               >
                 {mode.name}
@@ -199,7 +199,7 @@ export default function TaskItem({ task, projects, modes, tags, routineExecution
             {taskTags.map((tag) => (
               <span 
                 key={tag.id}
-                className="tag-industrial"
+                className="tag-industrial flex-shrink-0"
                 style={tag.color ? { borderColor: tag.color, color: tag.color } : {}}
               >
                 {tag.name}
@@ -207,7 +207,7 @@ export default function TaskItem({ task, projects, modes, tags, routineExecution
             ))}
             
             {task.estimatedTime && (
-              <span className="tag-industrial text-[var(--color-text-muted)]">
+              <span className="tag-industrial flex-shrink-0 text-[var(--color-text-muted)]">
                 Est: {task.estimatedTime}m
               </span>
             )}
